@@ -19,11 +19,15 @@ export default function Home({ allPostsData }: Props) {
   useEffect(() => {
     setStartOfToday(startOfDay(new Date()).getTime())
   }, [])
-  const concerts = startOfToday === null
+  const concerts = (startOfToday === null
     ? allPostsData.concert
     : allPostsData.concert.filter(
         post => parsePostDate(post.date).end.getTime() >= startOfToday
       )
+  ).slice().sort(
+    // upcoming は開始日の昇順（開催が近い順）で表示する
+    (a, b) => parsePostDate(a.date).start.getTime() - parsePostDate(b.date).start.getTime()
+  )
 
   return (
     <Layout home>
