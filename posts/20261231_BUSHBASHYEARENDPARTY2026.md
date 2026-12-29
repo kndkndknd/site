@@ -21,4 +21,4 @@ emptyspace
 寿司:
 寿司伸
 
-[![BUSHBASH YEAR END PARTY 2026](https://cdn.jsdelivr.net/gh/kndkndknd/asset@main/images/events/20261231.jpeg)](https://cdn.jsdelivr.net/gh/kndkndknd/asset@main/images/events/20261231.jpeg)
+[![BUSHBASH YEAR END PARTY 2026](https://cdn.jsdelivr.net/gh/kndkndknd/asset@main/images/concerts/20261231.jpeg)](https://cdn.jsdelivr.net/gh/kndkndknd/asset@main/images/concerts/20261231.jpeg)
