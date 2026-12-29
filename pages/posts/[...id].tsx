@@ -3,7 +3,7 @@ import { ParsedUrlQuery } from 'querystring'
 import Head from 'next/head'
 import Link from 'next/link'
 import Layout from '../../components/layout'
-import { getAllPostIds, getPostData, PostData } from '../../lib/posts'
+import { getAllPostIdsRecursive, getPostData, PostData } from '../../lib/posts'
 import utilStyles from '../../styles/utils.module.css'
 import path from 'path'
 
@@ -14,7 +14,8 @@ type Props = {
 }
 
 interface Params extends ParsedUrlQuery {
-  id: string
+  // catch-all ルートのため id はパスセグメントの配列で渡る
+  id: string[]
 }
 
 export default function Post({ postData }: Props) {
@@ -39,7 +40,7 @@ export default function Post({ postData }: Props) {
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const paths = getAllPostIds(postsDirectory)
+  const paths = getAllPostIdsRecursive(postsDirectory)
   return {
     paths,
     fallback: false
@@ -49,7 +50,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export const getStaticProps: GetStaticProps<Props, Params> = async ({
   params
 }) => {
-  const postData = await getPostData(params!.id, postsDirectory)
+  // サブフォルダを含む id をパスに復元する（例: ['live', '20100101_live'] -> 'live/20100101_live'）
+  const id = params!.id.join('/')
+  const postData = await getPostData(id, postsDirectory)
   return {
     props: {
       postData

@@ -19,6 +19,22 @@ export type ClassifiedPosts = { concert: PostMeta[]; release: PostMeta[] }
 const postsDirectory = path.join(process.cwd(), 'posts')
 const textsDirectory = path.join(process.cwd(), 'texts')
 
+// directory 配下（サブフォルダを含む）の .md ファイルを
+// directory からの相対パスで再帰的に取得する
+function collectMarkdownFiles(directory: string, base = directory): string[] {
+  const entries = fs.readdirSync(directory, { withFileTypes: true })
+  const files: string[] = []
+  for (const entry of entries) {
+    const fullPath = path.join(directory, entry.name)
+    if (entry.isDirectory()) {
+      files.push(...collectMarkdownFiles(fullPath, base))
+    } else if (entry.name.endsWith('.md')) {
+      files.push(path.relative(base, fullPath))
+    }
+  }
+  return files
+}
+
 function readPostFile(fileName: string, directory: string) {
   const id = fileName.replace(/\.md$/, '')
   const fullPath = path.join(directory, fileName)
@@ -45,8 +61,9 @@ function readPostMeta(fileName: string, directory: string): PostMeta {
 }
 
 export function getSortedPostsData(): ClassifiedPosts {
-  // /posts 配下のファイル名を取得する
-  const fileNames: string[] = fs.readdirSync(postsDirectory)
+  // /posts 配下のファイル名を取得する（サブフォルダ内も含む）
+  // id は posts からの相対パス（拡張子なし）とする（例: "20100101_live" や "live/20100101_live"）
+  const fileNames: string[] = collectMarkdownFiles(postsDirectory)
   const allPostsData: PostMeta[] = fileNames.map(fileName =>
     readPostMeta(fileName, postsDirectory)
   )
@@ -86,6 +103,23 @@ export function getAllPostIds(
     return {
       params: {
         id: fileName.replace(/\.md$/, '')
+      }
+    }
+  })
+}
+
+// /posts/[...id] の catch-all ルート用。
+// サブフォルダ内の .md も含め、id をパスセグメントの配列で返す
+// （例: "live/20100101_live.md" -> { id: ['live', '20100101_live'] }）
+export function getAllPostIdsRecursive(
+  directory: string
+): { params: { id: string[] } }[] {
+  const fileNames: string[] = collectMarkdownFiles(directory)
+
+  return fileNames.map(fileName => {
+    return {
+      params: {
+        id: fileName.replace(/\.md$/, '').split(path.sep)
       }
     }
   })
