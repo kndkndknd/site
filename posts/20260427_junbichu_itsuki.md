@@ -2,6 +2,7 @@
 date: '2026-04-27'
 type: 'concert'
 locate: '準備中・五木'
+title: '4木'
 ---
 
 ［準備中・五木］
